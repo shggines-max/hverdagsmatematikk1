@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hverdagsmatematikk for rengjørere</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            padding: 40px;
+        }
+        h1 { text-align: center; color: #667eea; margin-bottom: 10px; font-size: 2.5em; }
+        .subtitle { text-align: center; color: #666; margin-bottom: 30px; font-size: 1.2em; }
+        
+        .tab-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin: 30px 0;
+            flex-wrap: wrap;
+        }
+        .tab-btn {
+            padding: 15px 30px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.2em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: #e0e0e0;
+            color: #666;
+        }
+        .tab-btn.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .info-box {
+            background: linear-gradient(135deg, #e8f4f8 0%, #d5e8f2 100%);
+            padding: 25px;
+            border-radius: 15px;
+            margin: 20px 0;
+            border-left: 5px solid #667eea;
+        }
+        .info-box h2 { color: #667eea; margin-bottom: 15px; font-size: 1.5em; }
+        .info-box ul { margin-left: 30px; line-height: 1.8; }
+        
+        .task {
+            background: #f8f9fa;
+            padding: 30px;
+            border-radius: 15px;
+            margin: 30px 0;
+            border-left: 5px solid #667eea;
+        }
+        .task h2 { color: #667eea; margin-bottom: 20px; font-size: 1.8em; }
+        .task h3 { color: #764ba2; margin-top: 20px; margin-bottom: 10px; }
+        .task p, .task li { line-height: 1.8; font-size: 1.1em; margin-bottom: 10px; }
+        .task ul { margin-left: 30px; }
+        
+        table { width: 100%; border-collapse: collapse; margin: 20px 0; }
+        th { background: #667eea; color: white; padding: 12px; text-align: left; }
+        td { border: 2px solid #667eea; padding: 12px; }
+        
+        .answer-space {
+            border: 2px dashed #ccc;
+            padding: 15px;
+            border-radius: 5px;
+            min-height: 50px;
+            margin: 10px 0 20px 0;
+            background: white;
+            cursor: text;
+        }
+        
+        .emoji { font-size: 1.5em; margin-right: 8px; }
+        
+        /* Animation styles */
+        .animation-area {
+            padding: 30px;
+            background: #f8f9fa;
+            border-radius: 15px;
+            margin: 20px 0;
+        }
+        
+        .task-selector {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin: 20px 0;
+            flex-wrap: wrap;
+        }
+        .task-selector button {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1em;
+            font-weight: bold;
+            cursor: pointer;
+            background: #e0e0e0;
+            color: #666;
+            transition: all 0.3s ease;
+        }
+        .task-selector button.active {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+        }
+        .task-selector button:hover {
+            transform: translateY(-2px);
+        }
+        
+        .animation-container {
+            min-height: 400px;
+            padding: 30px;
+            background: white;
+            border-radius: 15px;
+            margin: 20px 0;
+        }
+        
+        .step {
+            opacity: 0;
+            transform: translateX(-50px);
+            margin: 20px 0;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            border-left: 5px solid #667eea;
+        }
+        .step.show {
+            animation: slideIn 0.5s ease forwards;
+        }
+        @keyframes slideIn {
+            to { opacity: 1; transform: translateX(0); }
+        }
+        
+        .step-number {
+            display: inline-block;
+            width: 35px;
+            height: 35px;
+            background: #667eea;
+            color: white;
+            border-radius: 50%;
+            text-align: center;
+            line-height: 35px;
+            font-weight: bold;
+            margin-right: 10px;
+        }
+        
+        .calculation {
+            font-size: 1.8em;
+            font-weight: bold;
+            text-align: center;
+            margin: 20px 0;
+            padding: 25px;
+            background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
+            border-radius: 10px;
+        }
+        
+        .calculation-animated {
+            display: inline-block;
+            animation: pulse 1s ease infinite;
+            color: #e74c3c;
+        }
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.2); }
+        }
+        
+        .answer-box {
+            background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+            padding: 30px;
+            border-radius: 15px;
+            margin: 30px 0;
+            text-align: center;
+            font-size: 1.5em;
+            font-weight: bold;
+            opacity: 0;
+            transform: scale(0.8);
+        }
+        .answer-box.show {
+            animation: popIn 0.6s ease forwards;
+        }
+        @keyframes popIn {
+            0% { opacity: 0; transform: scale(0.8); }
+            50% { transform: scale(1.1); }
+            100% { opacity: 1; transform: scale(1); }
+        }
+        
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin: 20px 0;
+        }
+        .control-btn {
+            padding: 15px 30px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1em;
+            font-weight: bold;
+            cursor: pointer;
+            background: #667eea;
+            color: white;
+            transition: all 0.3s ease;
+        }
+        .control-btn:hover {
+            background: #764ba2;
+            transform: translateY(-2px);
+        }
+        .control-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+        
+        .visual-element {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin: 20px 0;
+            flex-wrap: wrap;
+        }
+        .box {
+            width: 100px;
+            height: 100px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 1.3em;
+            opacity: 0;
+            transform: scale(0);
+        }
+        .box.show {
+            animation: boxAppear 0.5s ease forwards;
+        }
+        @keyframes boxAppear {
+            to { opacity: 1; transform: scale(1) rotate(360deg); }
+        }
+        
+        .clock {
+            font-size: 4em;
+            font-weight: bold;
+            text-align: center;
+            margin: 30px 0;
+            color: #667eea;
+            font-family: 'Courier New', monospace;
+        }
+        
+        .tip-box {
+            background: #fff3cd;
+            border-left: 5px solid #ffc107;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 8px;
+        }
+        
+        @media (max-width: 768px) {
+            .container { padding: 20px; }
+            h1 { font-size: 2em; }
+            .tab-btn, .control-btn { padding: 12px 20px; font-size: 1em; }
+            .clock { font-size: 2.5em; }
+            .box { width: 80px; height: 80px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📚 Hverdagsmatematikk for rengjørere</h1>
+        <p class="subtitle">Nivå 1, 2 og 3 - Med animerte løsninger!</p>
+
+        <div class="tab-buttons">
+            <button class="tab-btn active" onclick="showTab('oppgaver')">📝 Oppgaver</button>
+            <button class="tab-btn" onclick="showTab('animasjoner')">🎬 Animerte løsninger</button>
+        </div>
+
+        <!-- OPPGAVER TAB -->
+        <div id="oppgaver-tab" class="tab-content active">
+            <div class="info-box">
+                <h2><span class="emoji">👋</span>Velkommen!</h2>
+                <p>Disse oppgavene er basert på reelle situasjoner fra arbeidet som rengjører.</p>
+                <ul>
+                    <li>⏰ Tidsplanlegging</li>
+                    <li>🧪 Dosering av vaskemidler</li>
+                    <li>💰 Kostnadsberegning og budsjett</li>
+                </ul>
+                <p style="margin-top: 15px;"><strong>💡 Tips:</strong> Klikk på "Animerte løsninger" øverst for å se hvordan oppgavene løses!</p>
+            </div>
+
+            <div class="task">
+                <h2><span class="emoji">⏰</span>Oppgave 1: Planlegge vaskejobben (Nivå 1)</h2>
+                <p>Du skal vaske tre kontorlokaler i dag:</p>
+                <ul>
+                    <li>Rom 101: 20 minutter</li>
+                    <li>Rom 102: 35 minutter</li>
+                    <li>Rom 103: 25 minutter</li>
+                </ul>
+                <h3>a) Hvor mange minutter bruker du totalt?</h3>
+                <div class="answer-space" contenteditable="true"></div>
+                <h3>b) Du starter klokken 08:00. Hvilken tid er du ferdig?</h3>
+                <div class="answer-space" contenteditable="true"></div>
+                <h3>c) Du har også 15 minutters pause. Når er du helt ferdig?</h3>
+                <div class="answer-space" contenteditable="true"></div>
+            </div>
+
+            <div class="task">
+                <h2><span class="emoji">🧪</span>Oppgave 2: Dosering av vaskemiddel (Nivå 2)</h2>
+                <p>På etiketten står det:</p>
+                <p style="text-align: center; font-size: 1.2em; font-style: italic; background: #fff3cd; padding: 15px; border-radius: 10px; margin: 20px 0;">
+                    "Bland 50 ml vaskemiddel med 5 liter vann"
+                </p>
+                <h3>a) Du har en 10-liters bøtte. Hvor mange ml vaskemiddel trenger du?</h3>
+                <div class="answer-space" contenteditable="true"></div>
+                <h3>b) Du har et målebeger med 25 ml. Hvor mange ganger må du fylle det?</h3>
+                <div class="answer-space" contenteditable="true"></div>
+            </div>
+
+            <div class="task">
+                <h2><span class="emoji">💰</span>Oppgave 3: Kostnadsberegning (Nivå 3)</h2>
+                <p>Du skal sammenligne to leverandører:</p>
+                <table>
+                    <tr>
+                        <th>Produkt</th>
+                        <th>Leverandør A</th>
+                        <th>Leverandør B</th>
+                    </tr>
+                    <tr>
+                        <td>Gulvvaskemiddel (5L)</td>
+                        <td>295 kr</td>
+                        <td>340 kr</td>
+                    </tr>
+                    <tr>
+                        <td>Allrens (750ml)</td>
+                        <td>89 kr</td>
+                        <td>75 kr</td>
+                    </tr>
+                    <tr>
+                        <td>Toalettpapir (24 ruller)</td>
+                        <td>189 kr</td>
+                        <td>199 kr</td>
+                    </tr>
+                    <tr>
+                        <td>Papirhåndklær (12 pakker)</td>
+                        <td>445 kr</td>
+                        <td>425 kr</td>
+                    </tr>
+                    <tr style="background: #fff3cd;">
+                        <td><strong>Frakt</strong></td>
+                        <td>Gratis over 1000 kr</td>
+                        <td>99 kr alltid</td>
+                    </tr>
+                </table>
+                <p><strong>Du trenger:</strong> 2 dunker gulvvaskemiddel, 3 flasker allrens, 1 pakke toalettpapir, 1 pakke papirhåndklær</p>
+                <h3>a) Regn ut totalkostnaden hos begge leverandørene (inkludert frakt)</h3>
+                <p>Leverandør A totalt:</p>
+                <div class="answer-space" contenteditable="true"></div>
+                <p>Leverandør B totalt:</p>
+                <div class="answer-space" contenteditable="true"></div>
+                <h3>b) Hvilken er billigst? Hvor mye sparer du?</h3>
+                <div class="answer-space" contenteditable="true"></div>
+                <h3>c) Budsjettet er 1500 kr. Holder det hvis du velger den billigste?</h3>
+                <div class="answer-space" contenteditable="true"></div>
+                <h3>d) Hvor mye har du igjen av budsjettet?</h3>
+                <div class="answer-space" contenteditable="true"></div>
+            </div>
+        </div>
+
+        <!-- ANIMASJONER TAB -->
+        <div id="animasjoner-tab" class="tab-content">
+            <div class="info-box">
+                <h2><span class="emoji">🎬</span>Animerte løsninger</h2>
+                <p>Velg hvilken oppgave du vil se løsningen på. Trykk "Spill av" for å starte animasjonen.</p>
+            </div>
+
+            <div class="task-selector">
+                <button onclick="selectTask(1)" class="active">Oppgave 1a</button>
+                <button onclick="selectTask(2)">Oppgave 1b</button>
+                <button onclick="selectTask(3)">Oppgave 1c</button>
+                <button onclick="selectTask(4)">Oppgave 2a</button>
+                <button onclick="selectTask(5)">Oppgave 2b</button>
+                <button onclick="selectTask(6)">Oppgave 3a</button>
+            </div>
+
+            <div class="animation-container" id="animationContainer">
+                <p style="text-align: center; color: #666; font-size: 1.2em;">Trykk på "Spill av" for å se løsningen</p>
+            </div>
+
+            <div class="controls">
+                <button class="control-btn" id="playBtn" onclick="playAnimation()">▶️ Spill av</button>
+                <button class="control-btn" id="resetBtn" onclick="resetAnimation()">🔄 Start på nytt</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentTask = 1;
+        let currentStep = 0;
+        let isPlaying = false;
+
+        const tasks = {
+            1: {
+                title: "Oppgave 1a: Totalt antall minutter",
+                steps: [
+                    { html: `<h2><span class="emoji">📋</span>Oppgaven</h2><p>Rom 101: 20 min, Rom 102: 35 min, Rom 103: 25 min</p>` },
+                    { html: `<h3><span class="emoji">➕</span>Legg sammen</h3>`, visual: '<div class="visual-element"><div class="box show">20 min</div><div class="box show" style="animation-delay: 0.3s;">35 min</div><div class="box show" style="animation-delay: 0.6s;">25 min</div></div>' },
+                    { html: `<div class="calculation">20 + 35 + 25 = <span class="calculation-animated">80</span> minutter</div>` },
+                    { html: `<div class="answer-box show"><span class="emoji">✅</span>SVAR: 80 minutter totalt!</div>`, isAnswer: true }
+                ]
+            },
+            2: {
+                title: "Oppgave 1b: Hvilken tid er du ferdig?",
+                steps: [
+                    { html: `<h2><span class="emoji">⏰</span>Starter klokken 08:00</h2><div class="clock">08:00</div>` },
+                    { html: `<h3><span class="emoji">💡</span>80 minutter = 1 time og 20 minutter</h3>` },
+                    { html: `<div class="clock">08:00 + 1t 20min = 09:20</div>` },
+                    { html: `<div class="answer-box show"><span class="emoji">✅</span>SVAR: Ferdig klokken 09:20!</div>`, isAnswer: true }
+                ]
+            },
+            3: {
+                title: "Oppgave 1c: Med pause",
+                steps: [
+                    { html: `<h2><span class="emoji">☕</span>Ferdig med vask: 09:20</h2><p>+ 15 minutters pause</p>` },
+                    { html: `<div class="calculation">09:20 + 15 min = <span class="calculation-animated">09:35</span></div>` },
+                    { html: `<div class="answer-box show"><span class="emoji">✅</span>SVAR: Helt ferdig klokken 09:35!</div>`, isAnswer: true }
+                ]
+            },
+            4: {
+                title: "Oppgave 2a: Dosering",
+                steps: [
+                    { html: `<h2><span class="emoji">💡</span>10 liter = 2 × 5 liter</h2><p>Dobbelt vann = dobbelt vaskemiddel</p>` },
+                    { html: `<div class="calculation">50 ml × 2 = <span class="calculation-animated">100</span> ml</div>` },
+                    { html: `<div class="answer-box show"><span class="emoji">✅</span>SVAR: 100 ml vaskemiddel!</div>`, isAnswer: true }
+                ]
+            },
+            5: {
+                title: "Oppgave 2b: Målebeger",
+                steps: [
+                    { html: `<h2><span class="emoji">🔢</span>Trenger 100 ml totalt</h2><p>Målebeger = 25 ml</p>`, visual: '<div class="visual-element"><div class="box show">25</div><div class="box show" style="animation-delay: 0.3s;">25</div><div class="box show" style="animation-delay: 0.6s;">25</div><div class="box show" style="animation-delay: 0.9s;">25</div></div>' },
+                    { html: `<div class="calculation">100 ÷ 25 = <span class="calculation-animated">4</span> ganger</div>` },
+                    { html: `<div class="answer-box show"><span class="emoji">✅</span>SVAR: 4 ganger!</div>`, isAnswer: true }
+                ]
+            },
+            6: {
+                title: "Oppgave 3a: Sammenligning",
+                steps: [
+                    { html: `<h2><span class="emoji">🛒</span>Leverandør A</h2><p>2×295 + 3×89 + 189 + 445 = 1491 kr<br>Frakt: Gratis</p><h3 style="color: #27ae60;">Total: 1491 kr ✓</h3>` },
+                    { html: `<h2><span class="emoji">🛒</span>Leverandør B</h2><p>2×340 + 3×75 + 199 + 425 = 1529 kr<br>Frakt: 99 kr</p><h3 style="color: #e74c3c;">Total: 1628 kr</h3>` },
+                    { html: `<div class="tip-box"><h3>💰 Besparelse</h3><p style="font-size: 1.3em;">1628 - 1491 = <strong>137 kr</strong></p></div>` },
+                    { html: `<div class="answer-box show"><span class="emoji">✅</span>SVAR: Velg Leverandør A og spar 137 kr!</div>`, isAnswer: true }
+                ]
+            }
+        };
+
+        function showTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            
+            document.getElementById(tabName + '-tab').classList.add('active');
+            event.target.classList.add('active');
+            
+            if (tabName === 'animasjoner') {
+                resetAnimation();
+            }
+        }
+
+        function selectTask(taskNumber) {
+            currentTask = taskNumber;
+            currentStep = 0;
+            
+            document.querySelectorAll('.task-selector button').forEach((btn, index) => {
+                btn.classList.toggle('active', index + 1 === taskNumber);
+            });
+            
+            resetAnimation();
+        }
+
+        function resetAnimation() {
+            currentStep = 0;
+            isPlaying = false;
+            
+            const container = document.getElementById('animationContainer');
+            container.innerHTML = `<h2 style="text-align: center; color: #667eea;">${tasks[currentTask].title}</h2>
+                                   <p style="text-align: center; margin-top: 20px; color: #666;">Trykk "Spill av" for å se løsningen</p>`;
+            
+            document.getElementById('playBtn').disabled = false;
+            document.getElementById('playBtn').textContent = '▶️ Spill av';
+        }
+
+        function playAnimation() {
+            if (isPlaying) return;
+            
+            isPlaying = true;
+            document.getElementById('playBtn').disabled = true;
+            
+            const container = document.getElementById('animationContainer');
+            container.innerHTML = `<h2 style="text-align: center; color: #667eea; margin-bottom: 30px;">${tasks[currentTask].title}</h2>`;
+            
+            const steps = tasks[currentTask].steps;
+            
+            function showNextStep() {
+                if (currentStep >= steps.length) {
+                    isPlaying = false;
+                    document.getElementById('playBtn').textContent = '✓ Ferdig';
+                    return;
+                }
+                
+                const stepDiv = document.createElement('div');
+                stepDiv.className = 'step';
+                stepDiv.innerHTML = `<span class="step-number">${currentStep + 1}</span>` + steps[currentStep].html;
+                
+                if (steps[currentStep].visual) {
+                    stepDiv.innerHTML += steps[currentStep].visual;
+                }
+                
+                container.appendChild(stepDiv);
+                setTimeout(() => stepDiv.classList.add('show'), 10);
+                
+                currentStep++;
+                setTimeout(showNextStep, steps[currentStep - 1]?.isAnswer ? 2500 : 2000);
+            }
+            
+            showNextStep();
+        }
+
+        resetAnimation();
+    </script>
+</body>
+</html>
